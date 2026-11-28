@@ -1,6 +1,11 @@
 package com.ordermanagermvc.model.DTOS;
 
-public record TransportadoraResponseDTO(String uuId, String nome, String cnpj) {
+import com.ordermanagermvc.business.frete.TiposFrete;
 
-
+public record TransportadoraResponseDTO(
+        String uuId,
+        String nome,
+        String cnpj,
+        TiposFrete tipoFrete
+) {
 }
