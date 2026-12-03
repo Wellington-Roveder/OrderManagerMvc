@@ -32,6 +32,10 @@ public class ItemPedido {
         return precoUnitario;
     }
 
+    public Boneco getBoneco() {
+        return boneco;
+    }
+
     public void setPrecoUnitario(BigDecimal precoUnitario) {
         this.precoUnitario = precoUnitario;
     }
