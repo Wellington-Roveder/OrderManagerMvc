@@ -1,6 +1,5 @@
 package com.ordermanagermvc.controller;
 
-import java.awt.geom.IllegalPathStateException;
 import java.io.IOException;
 import java.nio.file.InvalidPathException;
 import java.util.List;
@@ -28,6 +27,17 @@ public class PedidoController {
 
     public List<Pedido> listar() {
         return service.obterTodosOsPedidos();
+    }
+
+    public String cancelar(String pedidoId) {
+        try {
+            service.cancelarPedido(pedidoId);
+            return "Sucesso: Pedido cancelado e estoque atualizado.";
+        } catch (IllegalArgumentException e) {
+            return "Erro de validação: " + e.getMessage();
+        } catch (Exception e) {
+            return "Erro inesperado: " + e.getMessage();
+        }
     }
 
     public String exportarRelatorio(String caminhoArquivo) {

@@ -9,7 +9,12 @@ import com.ordermanagermvc.business.service.ClienteService;
 import com.ordermanagermvc.business.service.PedidoService;
 import com.ordermanagermvc.model.entity.Boneco;
 import com.ordermanagermvc.model.entity.Cliente;
+import com.ordermanagermvc.model.entity.ItemPedido;
+import com.ordermanagermvc.model.entity.Pedido;
+import com.ordermanagermvc.model.entity.enums.StatusPedido;
 import com.ordermanagermvc.model.repository.PedidoRepository;
+import java.math.BigDecimal;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -48,6 +53,52 @@ public class PedidoServiceImplTest {
             assertEquals("Erro: quantidade deve ser maior que zero!!", vx.getMessage());
             verifyNoInteractions(pedidoRepository,clienteService,bonecoService);
 
+      }
+
+      @Test
+      void deveCancelarPedidoEReporEstoque() {
+            Boneco boneco = new Boneco("uuid-boneco-123", "Boneco", BigDecimal.TEN, "Ação", 3);
+            Cliente cliente = new Cliente("52998224725", "Cliente", "11999999999", "cliente@email.com");
+            Pedido pedido = new Pedido("pedido-123", cliente);
+            pedido.adicionarItem(new ItemPedido(2, BigDecimal.TEN, boneco));
+            when(pedidoRepository.listarTodos()).thenReturn(List.of(pedido));
+
+            pedidoService.cancelarPedido(pedido.getUuId());
+
+            assertEquals(StatusPedido.CANCELADO, pedido.getStatus());
+            assertEquals(5, boneco.getQuantidadeEstoque());
+      }
+
+      @Test
+      void naoDevePermitirCancelarPedidoMaisDeUmaVez() {
+            Boneco boneco = new Boneco("uuid-boneco-123", "Boneco", BigDecimal.TEN, "Ação", 3);
+            Cliente cliente = new Cliente("52998224725", "Cliente", "11999999999", "cliente@email.com");
+            Pedido pedido = new Pedido("pedido-123", cliente);
+            pedido.adicionarItem(new ItemPedido(2, BigDecimal.TEN, boneco));
+            pedido.setStatus(StatusPedido.CANCELADO);
+            when(pedidoRepository.listarTodos()).thenReturn(List.of(pedido));
+
+            IllegalArgumentException erro = assertThrows(IllegalArgumentException.class,
+                    () -> pedidoService.cancelarPedido(pedido.getUuId()));
+
+            assertEquals("Este pedido já foi cancelado.", erro.getMessage());
+            assertEquals(3, boneco.getQuantidadeEstoque());
+      }
+
+      @Test
+      void naoDeveCancelarPedidoEnviado() {
+            Boneco boneco = new Boneco("uuid-boneco-123", "Boneco", BigDecimal.TEN, "Ação", 3);
+            Cliente cliente = new Cliente("52998224725", "Cliente", "11999999999", "cliente@email.com");
+            Pedido pedido = new Pedido("pedido-123", cliente);
+            pedido.adicionarItem(new ItemPedido(2, BigDecimal.TEN, boneco));
+            pedido.setStatus(StatusPedido.ENVIADO);
+            when(pedidoRepository.listarTodos()).thenReturn(List.of(pedido));
+
+            IllegalArgumentException erro = assertThrows(IllegalArgumentException.class,
+                    () -> pedidoService.cancelarPedido(pedido.getUuId()));
+
+            assertEquals("Não é possível cancelar um pedido que já foi enviado.", erro.getMessage());
+            assertEquals(3, boneco.getQuantidadeEstoque());
       }
 
 

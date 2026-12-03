@@ -2,13 +2,16 @@ package com.ordermanagermvc.model.entity;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import com.ordermanagermvc.model.entity.enums.StatusPedido;
 
 public class Pedido {
 	private final String uuId;
 	private final Cliente cliente;
 	private List<ItemPedido> items = new ArrayList<>();
+	private StatusPedido status = StatusPedido.PENDENTE;
 
 
 	public Pedido(String uuId, Cliente cliente) {
@@ -18,7 +21,12 @@ public class Pedido {
 
 	public String getUuId() { return uuId; }
 	public Cliente getCliente() { return cliente; }
+	public List<ItemPedido> getItems() { return Collections.unmodifiableList(items); }
+	public StatusPedido getStatus() { return status; }
 
+	public void setStatus(StatusPedido status) {
+		this.status = Objects.requireNonNull(status, "O status do pedido não pode ser nulo.");
+	}
 
 	public void adicionarItem(ItemPedido item){
 		items.add(item);
@@ -32,13 +40,6 @@ public class Pedido {
 		}
 		return  precoTotal;
 	}
-
-	public String setStatus(){
-		String status = "Teste Status";
-		return status;
-	}
-
-
 
 	@Override
 	public boolean equals(Object o) {
@@ -57,6 +58,7 @@ public class Pedido {
 	@Override
 	public String toString() {
 		return "Pedido #" + uuId + " | Cliente: " + cliente.getNome() +
-				" | Qtd Itens: " + items.size() + " | Total: R$ " + valorTotal();
+				" | Qtd Itens: " + items.size() + " | Total: R$ " + valorTotal() +
+				" | Status: " + status;
 	}
 }

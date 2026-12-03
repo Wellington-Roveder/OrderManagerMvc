@@ -11,6 +11,7 @@ import com.ordermanagermvc.model.entity.Boneco;
 import com.ordermanagermvc.model.entity.Cliente;
 import com.ordermanagermvc.model.entity.ItemPedido;
 import com.ordermanagermvc.model.entity.Pedido;
+import com.ordermanagermvc.model.entity.enums.StatusPedido;
 import com.ordermanagermvc.model.repository.PedidoRepository;
 import java.math.BigDecimal;
 import java.io.BufferedWriter;
@@ -72,6 +73,28 @@ public class PedidoServiceImpl implements PedidoService {
 
     }
 
+    @Override
+    public void cancelarPedido(String pedidoId) {
+        Pedido pedido = pedidoRepository.listarTodos().stream()
+                .filter(p -> p.getUuId().equals(pedidoId))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Pedido não encontrado com o ID: " + pedidoId));
+
+        if (pedido.getStatus() == StatusPedido.CANCELADO) {
+            throw new IllegalArgumentException("Este pedido já foi cancelado.");
+        }
+
+        if (pedido.getStatus() == StatusPedido.ENVIADO || pedido.getStatus() == StatusPedido.ENTREGUE) {
+            throw new IllegalArgumentException("Não é possível cancelar um pedido que já foi enviado.");
+        }
+
+        for (ItemPedido item : pedido.getItems()) {
+            Boneco boneco = item.getBoneco();
+            boneco.setQuantidadeEstoque(boneco.getQuantidadeEstoque() + item.getQuantidade());
+        }
+        pedido.setStatus(StatusPedido.CANCELADO);
+    }
+
 
 
     @Override
@@ -97,7 +120,7 @@ public class PedidoServiceImpl implements PedidoService {
                 for (Pedido p : pedidos){
                     String cpf = p.getCliente() != null ? p.getCliente().getCpf() : "N/A";
                     BigDecimal total = p.valorTotal() != null ? p.valorTotal() : BigDecimal.ZERO;
-                    String status = p.setStatus() != null ? p.setStatus() : "N/A";
+                    String status = p.getStatus().name();
 
                     String linha = String.format(CSV_LINE_FORMAT, p.getUuId(), cpf, total, status);
                     writer.write(linha);

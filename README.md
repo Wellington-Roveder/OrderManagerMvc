@@ -13,6 +13,7 @@ O sistema mantém os dados em memória e tem finalidade educacional. A implement
 - Entrada de estoque e consulta do catálogo.
 - Criação de pedidos com validação de cliente, produto, quantidade e disponibilidade.
 - Baixa automática do estoque ao realizar uma venda.
+- Cancelamento de pedidos antes do envio, com reposição automática do estoque.
 - Consulta de todos os pedidos e dos pedidos de um cliente.
 - Exportação de pedidos para arquivo CSV.
 - Simulação de processamento paralelo de lotes de pedidos.
