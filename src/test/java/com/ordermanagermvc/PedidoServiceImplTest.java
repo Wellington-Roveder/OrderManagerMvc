@@ -15,6 +15,7 @@ import com.ordermanagermvc.model.entity.enums.StatusPedido;
 import com.ordermanagermvc.model.repository.PedidoRepository;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -99,6 +100,22 @@ public class PedidoServiceImplTest {
 
             assertEquals("Não é possível cancelar um pedido que já foi enviado.", erro.getMessage());
             assertEquals(3, boneco.getQuantidadeEstoque());
+      }
+
+      @Test
+      void deveBuscarPedidoPorId() {
+            Cliente cliente = new Cliente("52998224725", "Cliente", "11999999999", "cliente@email.com");
+            Pedido pedido = new Pedido("pedido-123", cliente);
+            when(pedidoRepository.listarTodos()).thenReturn(List.of(pedido));
+
+            assertEquals(Optional.of(pedido), pedidoService.buscarPorId("pedido-123"));
+      }
+
+      @Test
+      void deveRetornarVazioQuandoPedidoNaoForEncontrado() {
+            when(pedidoRepository.listarTodos()).thenReturn(List.of());
+
+            assertTrue(pedidoService.buscarPorId("pedido-inexistente").isEmpty());
       }
 
 

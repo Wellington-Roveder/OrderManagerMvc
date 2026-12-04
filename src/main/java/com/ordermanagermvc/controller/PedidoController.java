@@ -3,6 +3,7 @@ package com.ordermanagermvc.controller;
 import java.io.IOException;
 import java.nio.file.InvalidPathException;
 import java.util.List;
+import java.util.Optional;
 import com.ordermanagermvc.business.service.PedidoService;
 import com.ordermanagermvc.model.entity.Pedido;
 
@@ -27,6 +28,10 @@ public class PedidoController {
 
     public List<Pedido> listar() {
         return service.obterTodosOsPedidos();
+    }
+
+    public Optional<Pedido> buscarPorId(String pedidoId) {
+        return service.buscarPorId(pedidoId);
     }
 
     public String cancelar(String pedidoId) {

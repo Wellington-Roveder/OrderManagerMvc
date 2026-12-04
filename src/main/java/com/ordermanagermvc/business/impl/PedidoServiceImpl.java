@@ -2,6 +2,7 @@ package com.ordermanagermvc.business.impl;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import com.ordermanagermvc.business.service.BonecoService;
@@ -100,6 +101,13 @@ public class PedidoServiceImpl implements PedidoService {
     @Override
     public List<Pedido> obterTodosOsPedidos() {
         return pedidoRepository.listarTodos();
+    }
+
+    @Override
+    public Optional<Pedido> buscarPorId(String pedidoId) {
+        return pedidoRepository.listarTodos().stream()
+                .filter(pedido -> pedido.getUuId().equals(pedidoId))
+                .findFirst();
     }
 
     @Override
