@@ -15,6 +15,7 @@ O sistema mantém os dados em memória e tem finalidade educacional. A implement
 - Baixa automática do estoque ao realizar uma venda.
 - Cancelamento de pedidos antes do envio, com reposição automática do estoque.
 - Consulta de todos os pedidos e dos pedidos de um cliente.
+- Pesquisa de pedido pelo ID.
 - Exportação de pedidos para arquivo CSV.
 - Simulação de processamento paralelo de lotes de pedidos.
 - Modelos iniciais para cálculo de frete por PAC, Sedex e retirada local.

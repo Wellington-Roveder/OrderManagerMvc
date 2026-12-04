@@ -59,6 +59,7 @@ public class ConsoleView {
             System.out.println("12: Cadastrar Quantidade no Estoque");
             System.out.println("13: [Simulação] Processar Pedidos em Paralelo (Threads)");
             System.out.println("14: Cancelar Pedido");
+            System.out.println("15: Pesquisar Pedido por ID");
             System.out.println("0. Sair");
             System.out.print("Escolha uma opção: ");
 
@@ -79,6 +80,7 @@ public class ConsoleView {
                     case 12 -> menuAdicionarEstoque();
                     case 13 -> menuProcessamentoParalelo();
                     case 14 -> menuCancelarPedido();
+                    case 15 -> menuPesquisarPedido();
                     case 0 -> System.out.println("Saindo do sistema... Até logo!");
                     default -> System.out.println("Opção inválida! Tente novamente.");
                 }
@@ -244,6 +246,15 @@ public class ConsoleView {
         System.out.println("\n--- CANCELAR PEDIDO ---");
         String pedidoId = lerEntradaValidaString("ID do Pedido");
         System.out.println(pedidoController.cancelar(pedidoId));
+    }
+
+    private void menuPesquisarPedido() {
+        System.out.println("\n--- PESQUISAR PEDIDO ---");
+        String pedidoId = lerEntradaValidaString("ID do Pedido");
+        pedidoController.buscarPorId(pedidoId)
+                .ifPresentOrElse(
+                        System.out::println,
+                        () -> System.out.println("Nenhum pedido encontrado com o ID " + pedidoId + "."));
     }
 
     private void menuCriarBonecos(){
