@@ -96,7 +96,23 @@ public class PedidoServiceImpl implements PedidoService {
         pedido.setStatus(StatusPedido.CANCELADO);
     }
 
+    @Override
+    public Pedido avancarStatusPedido(String pedidoId) {
+        Pedido pedido = pedidoRepository.listarTodos().stream()
+                .filter(p -> p.getUuId().equals(pedidoId))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Pedido não encontrado com o ID: " + pedidoId));
 
+        switch (pedido.getStatus()) {
+            case PENDENTE -> pedido.setStatus(StatusPedido.PROCESSANDO);
+            case PROCESSANDO -> pedido.setStatus(StatusPedido.ENVIADO);
+            case ENVIADO -> pedido.setStatus(StatusPedido.ENTREGUE);
+            case ENTREGUE -> throw new IllegalArgumentException("Este pedido já foi entregue.");
+            case CANCELADO -> throw new IllegalArgumentException("Não é possível avançar um pedido cancelado.");
+        }
+
+        return pedido;
+    }
 
     @Override
     public List<Pedido> obterTodosOsPedidos() {

@@ -45,6 +45,17 @@ public class PedidoController {
         }
     }
 
+    public String avancarStatus(String pedidoId) {
+        try {
+            Pedido pedido = service.avancarStatusPedido(pedidoId);
+            return "Sucesso: Status atualizado para " + pedido.getStatus() + ".";
+        } catch (IllegalArgumentException e) {
+            return "Erro de validação: " + e.getMessage();
+        } catch (Exception e) {
+            return "Erro inesperado: " + e.getMessage();
+        }
+    }
+
     public String exportarRelatorio(String caminhoArquivo) {
         if (caminhoArquivo == null || caminhoArquivo.trim().isEmpty()) {
             return "Erro: O caminho do arquivo não pode ser vazio.";

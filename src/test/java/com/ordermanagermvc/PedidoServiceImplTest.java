@@ -118,5 +118,41 @@ public class PedidoServiceImplTest {
             assertTrue(pedidoService.buscarPorId("pedido-inexistente").isEmpty());
       }
 
+      @Test
+      void deveAvancarStatusDoPedidoEmCadaEtapa() {
+            Cliente cliente = new Cliente("52998224725", "Cliente", "11999999999", "cliente@email.com");
+            Pedido pedido = new Pedido("pedido-123", cliente);
+            when(pedidoRepository.listarTodos()).thenReturn(List.of(pedido));
+
+            assertEquals(StatusPedido.PROCESSANDO, pedidoService.avancarStatusPedido(pedido.getUuId()).getStatus());
+            assertEquals(StatusPedido.ENVIADO, pedidoService.avancarStatusPedido(pedido.getUuId()).getStatus());
+            assertEquals(StatusPedido.ENTREGUE, pedidoService.avancarStatusPedido(pedido.getUuId()).getStatus());
+      }
+
+      @Test
+      void naoDeveAvancarPedidoEntregue() {
+            Cliente cliente = new Cliente("52998224725", "Cliente", "11999999999", "cliente@email.com");
+            Pedido pedido = new Pedido("pedido-123", cliente);
+            pedido.setStatus(StatusPedido.ENTREGUE);
+            when(pedidoRepository.listarTodos()).thenReturn(List.of(pedido));
+
+            IllegalArgumentException erro = assertThrows(IllegalArgumentException.class,
+                    () -> pedidoService.avancarStatusPedido(pedido.getUuId()));
+
+            assertEquals("Este pedido já foi entregue.", erro.getMessage());
+      }
+
+      @Test
+      void naoDeveAvancarPedidoCancelado() {
+            Cliente cliente = new Cliente("52998224725", "Cliente", "11999999999", "cliente@email.com");
+            Pedido pedido = new Pedido("pedido-123", cliente);
+            pedido.setStatus(StatusPedido.CANCELADO);
+            when(pedidoRepository.listarTodos()).thenReturn(List.of(pedido));
+
+            IllegalArgumentException erro = assertThrows(IllegalArgumentException.class,
+                    () -> pedidoService.avancarStatusPedido(pedido.getUuId()));
+
+            assertEquals("Não é possível avançar um pedido cancelado.", erro.getMessage());
+      }
 
 }

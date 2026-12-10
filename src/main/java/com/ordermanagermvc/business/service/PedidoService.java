@@ -9,6 +9,7 @@ import com.ordermanagermvc.model.entity.Pedido;
 public interface PedidoService {
     Pedido realizarVendaBoneco(String cpfCliente, String bonecoId, int quantidade);
     void cancelarPedido(String pedidoId);
+    Pedido avancarStatusPedido(String pedidoId);
     List<Pedido> obterTodosOsPedidos();
     Optional<Pedido> buscarPorId(String pedidoId);
     void exportarPedidoCsv(String caminhoArquivo) throws IOException;
