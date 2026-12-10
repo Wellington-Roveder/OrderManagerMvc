@@ -60,6 +60,7 @@ public class ConsoleView {
             System.out.println("13: [Simulação] Processar Pedidos em Paralelo (Threads)");
             System.out.println("14: Cancelar Pedido");
             System.out.println("15: Pesquisar Pedido por ID");
+            System.out.println("16: Avancar Status do Pedido");
             System.out.println("0. Sair");
             System.out.print("Escolha uma opção: ");
 
@@ -81,6 +82,7 @@ public class ConsoleView {
                     case 13 -> menuProcessamentoParalelo();
                     case 14 -> menuCancelarPedido();
                     case 15 -> menuPesquisarPedido();
+                    case 16 -> menuAvancarStatusPedido();
                     case 0 -> System.out.println("Saindo do sistema... Até logo!");
                     default -> System.out.println("Opção inválida! Tente novamente.");
                 }
@@ -246,6 +248,12 @@ public class ConsoleView {
         System.out.println("\n--- CANCELAR PEDIDO ---");
         String pedidoId = lerEntradaValidaString("ID do Pedido");
         System.out.println(pedidoController.cancelar(pedidoId));
+    }
+
+    private void menuAvancarStatusPedido() {
+        System.out.println("\n--- AVANÇAR STATUS DO PEDIDO ---");
+        String pedidoId = lerEntradaValidaString("ID do Pedido");
+        System.out.println(pedidoController.avancarStatus(pedidoId));
     }
 
     private void menuPesquisarPedido() {
