@@ -11,8 +11,11 @@ import com.ordermanagermvc.controller.BonecoController;
 import com.ordermanagermvc.controller.PedidoController;
 import com.ordermanagermvc.controller.ClienteController;
 import com.ordermanagermvc.model.entity.Boneco;
+import com.ordermanagermvc.model.entity.Pagamento;
 import com.ordermanagermvc.model.entity.Pedido;
 import com.ordermanagermvc.model.entity.Cliente;
+import com.ordermanagermvc.model.entity.enums.FormaPagamento;
+import com.ordermanagermvc.model.entity.enums.StatusPagamento;
 import com.ordermanagermvc.controller.EnderecoController;
 import com.ordermanagermvc.model.entity.Endereco;
 import com.ordermanagermvc.util.Logger;
@@ -61,6 +64,9 @@ public class ConsoleView {
             System.out.println("14: Cancelar Pedido");
             System.out.println("15: Pesquisar Pedido por ID");
             System.out.println("16: Avancar Status do Pedido");
+            System.out.println("17: Registrar Pagamento");
+            System.out.println("18: Atualizar Status do Pagamento");
+            System.out.println("19: Consultar Pagamentos do Pedido");
             System.out.println("0. Sair");
             System.out.print("Escolha uma opção: ");
 
@@ -83,6 +89,9 @@ public class ConsoleView {
                     case 14 -> menuCancelarPedido();
                     case 15 -> menuPesquisarPedido();
                     case 16 -> menuAvancarStatusPedido();
+                    case 17 -> menuRegistrarPagamento();
+                    case 18 -> menuAtualizarStatusPagamento();
+                    case 19 -> menuConsultarPagamentos();
                     case 0 -> System.out.println("Saindo do sistema... Até logo!");
                     default -> System.out.println("Opção inválida! Tente novamente.");
                 }
@@ -254,6 +263,51 @@ public class ConsoleView {
         System.out.println("\n--- AVANÇAR STATUS DO PEDIDO ---");
         String pedidoId = lerEntradaValidaString("ID do Pedido");
         System.out.println(pedidoController.avancarStatus(pedidoId));
+    }
+
+    private void menuRegistrarPagamento() {
+        System.out.println("\n--- REGISTRAR PAGAMENTO ---");
+        String pedidoId = lerEntradaValidaString("ID do Pedido");
+        FormaPagamento[] formas = FormaPagamento.values();
+        for (int i = 0; i < formas.length; i++) {
+            System.out.println((i + 1) + ": " + formas[i]);
+        }
+
+        int opcao = lerEntradaValidaNum("Forma de pagamento");
+        if (opcao < 1 || opcao > formas.length) {
+            System.out.println("Forma de pagamento inválida.");
+            return;
+        }
+        System.out.println(pedidoController.registrarPagamento(pedidoId, formas[opcao - 1]));
+    }
+
+    private void menuAtualizarStatusPagamento() {
+        System.out.println("\n--- ATUALIZAR STATUS DO PAGAMENTO ---");
+        String pedidoId = lerEntradaValidaString("ID do Pedido");
+        System.out.println("1: Aprovar");
+        System.out.println("2: Recusar");
+        int opcao = lerEntradaValidaNum("Resultado do pagamento");
+        if (opcao == 1) {
+            System.out.println(pedidoController.atualizarStatusPagamento(pedidoId, StatusPagamento.APROVADO));
+        } else if (opcao == 2) {
+            System.out.println(pedidoController.atualizarStatusPagamento(pedidoId, StatusPagamento.RECUSADO));
+        } else {
+            System.out.println("Resultado do pagamento inválido.");
+        }
+    }
+
+    private void menuConsultarPagamentos() {
+        System.out.println("\n--- PAGAMENTOS DO PEDIDO ---");
+        String pedidoId = lerEntradaValidaString("ID do Pedido");
+        pedidoController.buscarPorId(pedidoId).ifPresentOrElse(pedido -> {
+            if (pedido.getPagamentos().isEmpty()) {
+                System.out.println("Este pedido ainda não possui pagamentos.");
+            } else {
+                for (Pagamento pagamento : pedido.getPagamentos()) {
+                    System.out.println(pagamento);
+                }
+            }
+        }, () -> System.out.println("Nenhum pedido encontrado com o ID " + pedidoId + "."));
     }
 
     private void menuPesquisarPedido() {
