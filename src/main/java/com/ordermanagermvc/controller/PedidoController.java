@@ -5,7 +5,10 @@ import java.nio.file.InvalidPathException;
 import java.util.List;
 import java.util.Optional;
 import com.ordermanagermvc.business.service.PedidoService;
+import com.ordermanagermvc.model.entity.Pagamento;
 import com.ordermanagermvc.model.entity.Pedido;
+import com.ordermanagermvc.model.entity.enums.FormaPagamento;
+import com.ordermanagermvc.model.entity.enums.StatusPagamento;
 
 public class PedidoController {
     private final PedidoService service;
@@ -49,6 +52,29 @@ public class PedidoController {
         try {
             Pedido pedido = service.avancarStatusPedido(pedidoId);
             return "Sucesso: Status atualizado para " + pedido.getStatus() + ".";
+        } catch (IllegalArgumentException e) {
+            return "Erro de validação: " + e.getMessage();
+        } catch (Exception e) {
+            return "Erro inesperado: " + e.getMessage();
+        }
+    }
+
+    public String registrarPagamento(String pedidoId, FormaPagamento formaPagamento) {
+        try {
+            Pagamento pagamento = service.registrarPagamento(pedidoId, formaPagamento);
+            return "Sucesso: Pagamento " + pagamento.getUuId() + " registrado no valor de R$ "
+                    + pagamento.getValor() + " com status " + pagamento.getStatus() + ".";
+        } catch (IllegalArgumentException e) {
+            return "Erro de validação: " + e.getMessage();
+        } catch (Exception e) {
+            return "Erro inesperado: " + e.getMessage();
+        }
+    }
+
+    public String atualizarStatusPagamento(String pedidoId, StatusPagamento status) {
+        try {
+            Pagamento pagamento = service.atualizarStatusPagamento(pedidoId, status);
+            return "Sucesso: Pagamento atualizado para " + pagamento.getStatus() + ".";
         } catch (IllegalArgumentException e) {
             return "Erro de validação: " + e.getMessage();
         } catch (Exception e) {

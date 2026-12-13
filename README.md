@@ -16,6 +16,9 @@ O sistema mantém os dados em memória e tem finalidade educacional. A implement
 - Cancelamento de pedidos antes do envio, com reposição automática do estoque.
 - Consulta de todos os pedidos e dos pedidos de um cliente.
 - Pesquisa de pedido pelo ID.
+- Registro e consulta de pagamentos por pedido, com aprovação ou recusa e histórico de tentativas.
+- Avanço do pedido para processamento somente após pagamento aprovado.
+- A aprovação ou recusa do pagamento é simulada manualmente no console, sem integração com gateway financeiro.
 - Exportação de pedidos para arquivo CSV.
 - Simulação de processamento paralelo de lotes de pedidos.
 - Modelos iniciais para cálculo de frete por PAC, Sedex e retirada local.

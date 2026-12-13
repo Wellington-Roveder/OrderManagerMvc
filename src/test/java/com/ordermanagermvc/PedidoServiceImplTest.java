@@ -10,7 +10,10 @@ import com.ordermanagermvc.business.service.PedidoService;
 import com.ordermanagermvc.model.entity.Boneco;
 import com.ordermanagermvc.model.entity.Cliente;
 import com.ordermanagermvc.model.entity.ItemPedido;
+import com.ordermanagermvc.model.entity.Pagamento;
 import com.ordermanagermvc.model.entity.Pedido;
+import com.ordermanagermvc.model.entity.enums.FormaPagamento;
+import com.ordermanagermvc.model.entity.enums.StatusPagamento;
 import com.ordermanagermvc.model.entity.enums.StatusPedido;
 import com.ordermanagermvc.model.repository.PedidoRepository;
 import java.math.BigDecimal;
@@ -63,11 +66,13 @@ public class PedidoServiceImplTest {
             Pedido pedido = new Pedido("pedido-123", cliente);
             pedido.adicionarItem(new ItemPedido(2, BigDecimal.TEN, boneco));
             when(pedidoRepository.listarTodos()).thenReturn(List.of(pedido));
+            Pagamento pagamento = pedidoService.registrarPagamento(pedido.getUuId(), FormaPagamento.PIX);
 
             pedidoService.cancelarPedido(pedido.getUuId());
 
             assertEquals(StatusPedido.CANCELADO, pedido.getStatus());
             assertEquals(5, boneco.getQuantidadeEstoque());
+            assertEquals(StatusPagamento.CANCELADO, pagamento.getStatus());
       }
 
       @Test
@@ -123,10 +128,56 @@ public class PedidoServiceImplTest {
             Cliente cliente = new Cliente("52998224725", "Cliente", "11999999999", "cliente@email.com");
             Pedido pedido = new Pedido("pedido-123", cliente);
             when(pedidoRepository.listarTodos()).thenReturn(List.of(pedido));
+            pedidoService.registrarPagamento(pedido.getUuId(), FormaPagamento.PIX);
+            pedidoService.atualizarStatusPagamento(pedido.getUuId(), StatusPagamento.APROVADO);
 
             assertEquals(StatusPedido.PROCESSANDO, pedidoService.avancarStatusPedido(pedido.getUuId()).getStatus());
             assertEquals(StatusPedido.ENVIADO, pedidoService.avancarStatusPedido(pedido.getUuId()).getStatus());
             assertEquals(StatusPedido.ENTREGUE, pedidoService.avancarStatusPedido(pedido.getUuId()).getStatus());
+      }
+
+      @Test
+      void deveRegistrarPagamentoComValorTotalDoPedido() {
+            Cliente cliente = new Cliente("52998224725", "Cliente", "11999999999", "cliente@email.com");
+            Boneco boneco = new Boneco("boneco-123", "Boneco", BigDecimal.TEN, "Ação", 3);
+            Pedido pedido = new Pedido("pedido-123", cliente);
+            pedido.adicionarItem(new ItemPedido(2, BigDecimal.TEN, boneco));
+            when(pedidoRepository.listarTodos()).thenReturn(List.of(pedido));
+
+            Pagamento pagamento = pedidoService.registrarPagamento(pedido.getUuId(), FormaPagamento.PIX);
+
+            assertEquals(new BigDecimal("20"), pagamento.getValor());
+            assertEquals(StatusPagamento.PENDENTE, pagamento.getStatus());
+            assertEquals(FormaPagamento.PIX, pagamento.getFormaPagamento());
+            assertEquals(List.of(pagamento), pedido.getPagamentos());
+      }
+
+      @Test
+      void devePermitirNovaTentativaAposPagamentoRecusado() {
+            Cliente cliente = new Cliente("52998224725", "Cliente", "11999999999", "cliente@email.com");
+            Pedido pedido = new Pedido("pedido-123", cliente);
+            when(pedidoRepository.listarTodos()).thenReturn(List.of(pedido));
+            Pagamento tentativaAnterior = pedidoService.registrarPagamento(pedido.getUuId(), FormaPagamento.BOLETO);
+
+            pedidoService.atualizarStatusPagamento(pedido.getUuId(), StatusPagamento.RECUSADO);
+            Pagamento novaTentativa = pedidoService.registrarPagamento(pedido.getUuId(), FormaPagamento.CARTAO_CREDITO);
+
+            assertEquals(StatusPagamento.RECUSADO, tentativaAnterior.getStatus());
+            assertEquals(StatusPagamento.PENDENTE, novaTentativa.getStatus());
+            assertEquals(2, pedido.getPagamentos().size());
+      }
+
+      @Test
+      void naoDeveAvancarPedidoSemPagamentoAprovado() {
+            Cliente cliente = new Cliente("52998224725", "Cliente", "11999999999", "cliente@email.com");
+            Pedido pedido = new Pedido("pedido-123", cliente);
+            when(pedidoRepository.listarTodos()).thenReturn(List.of(pedido));
+
+            IllegalArgumentException erro = assertThrows(IllegalArgumentException.class,
+                    () -> pedidoService.avancarStatusPedido(pedido.getUuId()));
+
+            assertEquals("O pagamento precisa ser aprovado antes de processar o pedido.", erro.getMessage());
+            assertEquals(StatusPedido.PENDENTE, pedido.getStatus());
       }
 
       @Test

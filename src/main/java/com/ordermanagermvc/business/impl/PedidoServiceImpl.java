@@ -11,7 +11,10 @@ import com.ordermanagermvc.business.service.PedidoService;
 import com.ordermanagermvc.model.entity.Boneco;
 import com.ordermanagermvc.model.entity.Cliente;
 import com.ordermanagermvc.model.entity.ItemPedido;
+import com.ordermanagermvc.model.entity.Pagamento;
 import com.ordermanagermvc.model.entity.Pedido;
+import com.ordermanagermvc.model.entity.enums.FormaPagamento;
+import com.ordermanagermvc.model.entity.enums.StatusPagamento;
 import com.ordermanagermvc.model.entity.enums.StatusPedido;
 import com.ordermanagermvc.model.repository.PedidoRepository;
 import java.math.BigDecimal;
@@ -93,6 +96,10 @@ public class PedidoServiceImpl implements PedidoService {
             Boneco boneco = item.getBoneco();
             boneco.setQuantidadeEstoque(boneco.getQuantidadeEstoque() + item.getQuantidade());
         }
+        pedido.getPagamentos().stream()
+                .filter(pagamento -> pagamento.getStatus() == StatusPagamento.PENDENTE
+                        || pagamento.getStatus() == StatusPagamento.APROVADO)
+                .forEach(pagamento -> pagamento.setStatus(StatusPagamento.CANCELADO));
         pedido.setStatus(StatusPedido.CANCELADO);
     }
 
@@ -103,6 +110,12 @@ public class PedidoServiceImpl implements PedidoService {
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Pedido não encontrado com o ID: " + pedidoId));
 
+        if (pedido.getStatus() == StatusPedido.PENDENTE
+                && pedido.getPagamentos().stream().noneMatch(
+                        pagamento -> pagamento.getStatus() == StatusPagamento.APROVADO)) {
+            throw new IllegalArgumentException("O pagamento precisa ser aprovado antes de processar o pedido.");
+        }
+
         switch (pedido.getStatus()) {
             case PENDENTE -> pedido.setStatus(StatusPedido.PROCESSANDO);
             case PROCESSANDO -> pedido.setStatus(StatusPedido.ENVIADO);
@@ -112,6 +125,56 @@ public class PedidoServiceImpl implements PedidoService {
         }
 
         return pedido;
+    }
+
+    @Override
+    public Pagamento registrarPagamento(String pedidoId, FormaPagamento formaPagamento) {
+        if (formaPagamento == null) {
+            throw new IllegalArgumentException("A forma de pagamento é obrigatória.");
+        }
+
+        Pedido pedido = buscarPedido(pedidoId);
+        if (pedido.getStatus() != StatusPedido.PENDENTE) {
+            throw new IllegalArgumentException("Só é possível registrar pagamento para pedidos pendentes.");
+        }
+
+        boolean pagamentoEmAberto = pedido.getPagamentos().stream()
+                .anyMatch(pagamento -> pagamento.getStatus() == StatusPagamento.PENDENTE
+                        || pagamento.getStatus() == StatusPagamento.APROVADO);
+        if (pagamentoEmAberto) {
+            throw new IllegalArgumentException("O pedido já possui um pagamento pendente ou aprovado.");
+        }
+
+        Pagamento pagamento = new Pagamento(
+                UUID.randomUUID().toString(), pedido, pedido.valorTotal(), formaPagamento);
+        pedido.adicionarPagamento(pagamento);
+        return pagamento;
+    }
+
+    @Override
+    public Pagamento atualizarStatusPagamento(String pedidoId, StatusPagamento status) {
+        if (status != StatusPagamento.APROVADO && status != StatusPagamento.RECUSADO) {
+            throw new IllegalArgumentException("O pagamento só pode ser aprovado ou recusado.");
+        }
+
+        Pedido pedido = buscarPedido(pedidoId);
+        if (pedido.getStatus() != StatusPedido.PENDENTE) {
+            throw new IllegalArgumentException("Só é possível atualizar pagamento de pedidos pendentes.");
+        }
+
+        Pagamento pagamento = pedido.getPagamentos().stream()
+                .filter(item -> item.getStatus() == StatusPagamento.PENDENTE)
+                .reduce((first, second) -> second)
+                .orElseThrow(() -> new IllegalArgumentException("Não há pagamento pendente para este pedido."));
+        pagamento.setStatus(status);
+        return pagamento;
+    }
+
+    private Pedido buscarPedido(String pedidoId) {
+        return pedidoRepository.listarTodos().stream()
+                .filter(pedido -> pedido.getUuId().equals(pedidoId))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Pedido não encontrado com o ID: " + pedidoId));
     }
 
     @Override

@@ -11,6 +11,7 @@ public class Pedido {
 	private final String uuId;
 	private final Cliente cliente;
 	private List<ItemPedido> items = new ArrayList<>();
+	private List<Pagamento> pagamentos = new ArrayList<>();
 	private StatusPedido status = StatusPedido.PENDENTE;
 
 
@@ -22,6 +23,7 @@ public class Pedido {
 	public String getUuId() { return uuId; }
 	public Cliente getCliente() { return cliente; }
 	public List<ItemPedido> getItems() { return Collections.unmodifiableList(items); }
+	public List<Pagamento> getPagamentos() { return Collections.unmodifiableList(pagamentos); }
 	public StatusPedido getStatus() { return status; }
 
 	public void setStatus(StatusPedido status) {
@@ -30,6 +32,10 @@ public class Pedido {
 
 	public void adicionarItem(ItemPedido item){
 		items.add(item);
+	}
+
+	public void adicionarPagamento(Pagamento pagamento) {
+		pagamentos.add(Objects.requireNonNull(pagamento, "O pagamento não pode ser nulo."));
 	}
 
 	public BigDecimal valorTotal(){
