@@ -19,8 +19,11 @@ import com.ordermanagermvc.model.repository.PedidoRepository;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -204,6 +207,145 @@ public class PedidoServiceImplTest {
                     () -> pedidoService.avancarStatusPedido(pedido.getUuId()));
 
             assertEquals("Não é possível avançar um pedido cancelado.", erro.getMessage());
+      }
+
+      @Test
+      void deveRealizarVendaAtualizarEstoqueAdicionarPedidoAoClienteESalvar() {
+            Cliente cliente = new Cliente("52998224725", "Cliente", "11999999999", "cliente@email.com");
+            Boneco boneco = new Boneco("boneco-123", "Boneco", BigDecimal.TEN, "Ação", 5);
+            when(clienteService.buscarPorCpf("52998224725")).thenReturn(Optional.of(cliente));
+            when(bonecoService.buscarporUuId("boneco-123")).thenReturn(Optional.of(boneco));
+
+            Pedido pedido = pedidoService.realizarVendaBoneco("52998224725", "boneco-123", 2);
+
+            assertEquals(3, boneco.getQuantidadeEstoque());
+            assertEquals(1, pedido.getItems().size());
+            assertEquals(1, cliente.getPedidos().size());
+            assertEquals(pedido, cliente.getPedidos().get(0));
+            verify(pedidoRepository).salvar(pedido);
+      }
+
+      @Test
+      void naoDeveRealizarVendaSemCliente() {
+            when(clienteService.buscarPorCpf("52998224725")).thenReturn(Optional.empty());
+
+            IllegalArgumentException erro = assertThrows(IllegalArgumentException.class,
+                    () -> pedidoService.realizarVendaBoneco("52998224725", "boneco-123", 1));
+
+            assertEquals("Cliente não encontrado com o CPF: 52998224725", erro.getMessage());
+            verifyNoInteractions(pedidoRepository, bonecoService);
+      }
+
+      @Test
+      void naoDeveRealizarVendaSemBoneco() {
+            Cliente cliente = new Cliente("52998224725", "Cliente", "11999999999", "cliente@email.com");
+            when(clienteService.buscarPorCpf("52998224725")).thenReturn(Optional.of(cliente));
+            when(bonecoService.buscarporUuId("boneco-123")).thenReturn(Optional.empty());
+
+            IllegalArgumentException erro = assertThrows(IllegalArgumentException.class,
+                    () -> pedidoService.realizarVendaBoneco("52998224725", "boneco-123", 1));
+
+            assertEquals("Boneco não encontrado com o Id boneco-123", erro.getMessage());
+            verify(pedidoRepository, never()).salvar(any());
+      }
+
+      @Test
+      void naoDeveRealizarVendaSemEstoqueSuficiente() {
+            Cliente cliente = new Cliente("52998224725", "Cliente", "11999999999", "cliente@email.com");
+            Boneco boneco = new Boneco("boneco-123", "Boneco", BigDecimal.TEN, "Ação", 1);
+            when(clienteService.buscarPorCpf("52998224725")).thenReturn(Optional.of(cliente));
+            when(bonecoService.buscarporUuId("boneco-123")).thenReturn(Optional.of(boneco));
+
+            IllegalArgumentException erro = assertThrows(IllegalArgumentException.class,
+                    () -> pedidoService.realizarVendaBoneco("52998224725", "boneco-123", 2));
+
+            assertEquals("Estoque insuficiente. Disponível: 1", erro.getMessage());
+            assertEquals(1, boneco.getQuantidadeEstoque());
+            verify(pedidoRepository, never()).salvar(any());
+      }
+
+      @Test
+      void deveRejeitarOperacoesComPedidoInexistente() {
+            when(pedidoRepository.listarTodos()).thenReturn(List.of());
+
+            assertEquals("Pedido não encontrado com o ID: inexistente",
+                    assertThrows(IllegalArgumentException.class,
+                            () -> pedidoService.cancelarPedido("inexistente")).getMessage());
+            assertEquals("Pedido não encontrado com o ID: inexistente",
+                    assertThrows(IllegalArgumentException.class,
+                            () -> pedidoService.avancarStatusPedido("inexistente")).getMessage());
+            assertEquals("Pedido não encontrado com o ID: inexistente",
+                    assertThrows(IllegalArgumentException.class,
+                            () -> pedidoService.registrarPagamento("inexistente", FormaPagamento.PIX)).getMessage());
+            assertEquals("Pedido não encontrado com o ID: inexistente",
+                    assertThrows(IllegalArgumentException.class,
+                            () -> pedidoService.atualizarStatusPagamento("inexistente", StatusPagamento.APROVADO)).getMessage());
+      }
+
+      @Test
+      void deveRejeitarFormaPagamentoNulaEPagamentoEmAberto() {
+            Cliente cliente = new Cliente("52998224725", "Cliente", "11999999999", "cliente@email.com");
+            Pedido pedido = new Pedido("pedido-123", cliente);
+            when(pedidoRepository.listarTodos()).thenReturn(List.of(pedido));
+
+            assertEquals("A forma de pagamento é obrigatória.",
+                    assertThrows(IllegalArgumentException.class,
+                            () -> pedidoService.registrarPagamento("pedido-123", null)).getMessage());
+
+            pedidoService.registrarPagamento("pedido-123", FormaPagamento.PIX);
+            assertEquals("O pedido já possui um pagamento pendente ou aprovado.",
+                    assertThrows(IllegalArgumentException.class,
+                            () -> pedidoService.registrarPagamento("pedido-123", FormaPagamento.BOLETO)).getMessage());
+      }
+
+      @Test
+      void deveRejeitarStatusPagamentoInvalidoEAtualizacaoSemPagamentoPendente() {
+            Cliente cliente = new Cliente("52998224725", "Cliente", "11999999999", "cliente@email.com");
+            Pedido pedido = new Pedido("pedido-123", cliente);
+            when(pedidoRepository.listarTodos()).thenReturn(List.of(pedido));
+
+            assertEquals("O pagamento só pode ser aprovado ou recusado.",
+                    assertThrows(IllegalArgumentException.class,
+                            () -> pedidoService.atualizarStatusPagamento("pedido-123", StatusPagamento.PENDENTE)).getMessage());
+
+            assertEquals("Não há pagamento pendente para este pedido.",
+                    assertThrows(IllegalArgumentException.class,
+                            () -> pedidoService.atualizarStatusPagamento("pedido-123", StatusPagamento.APROVADO)).getMessage());
+
+            pedidoService.registrarPagamento("pedido-123", FormaPagamento.PIX);
+            pedido.setStatus(StatusPedido.PROCESSANDO);
+            assertEquals("Só é possível atualizar pagamento de pedidos pendentes.",
+                    assertThrows(IllegalArgumentException.class,
+                            () -> pedidoService.atualizarStatusPagamento("pedido-123", StatusPagamento.RECUSADO)).getMessage());
+      }
+
+      @Test
+      void naoDeveRegistrarPagamentoParaPedidoNaoPendente() {
+            Cliente cliente = new Cliente("52998224725", "Cliente", "11999999999", "cliente@email.com");
+            Pedido pedido = new Pedido("pedido-123", cliente);
+            pedido.setStatus(StatusPedido.PROCESSANDO);
+            when(pedidoRepository.listarTodos()).thenReturn(List.of(pedido));
+
+            assertEquals("Só é possível registrar pagamento para pedidos pendentes.",
+                    assertThrows(IllegalArgumentException.class,
+                            () -> pedidoService.registrarPagamento("pedido-123", FormaPagamento.PIX)).getMessage());
+      }
+
+      @Test
+      void deveObterTodosOsPedidos(@TempDir Path tempDir) throws Exception {
+            Cliente cliente = new Cliente("52998224725", "Cliente", "11999999999", "cliente@email.com");
+            Boneco boneco = new Boneco("boneco-123", "Boneco", BigDecimal.TEN, "Ação", 3);
+            Pedido pedido = new Pedido("pedido-123", cliente);
+            pedido.adicionarItem(new ItemPedido(2, BigDecimal.TEN, boneco));
+            when(pedidoRepository.listarTodos()).thenReturn(List.of(pedido));
+
+            assertEquals(List.of(pedido), pedidoService.obterTodosOsPedidos());
+
+            Path arquivo = tempDir.resolve("relatorios").resolve("pedidos.csv");
+            pedidoService.exportarPedidoCsv(arquivo.toString());
+            String csv = Files.readString(arquivo);
+            assertTrue(csv.contains("ID;ClienteID;Total;Status"));
+            assertTrue(csv.contains("pedido-123;52998224725;20;PENDENTE"));
       }
 
 }
