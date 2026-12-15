@@ -82,6 +82,32 @@ public class ConsoleViewTest {
 
     }
 
+    @Test
+    void deveLerNumeroInteiroERetentarEntradaInvalida() {
+        InputStream inOriginal = System.in;
+        try {
+            System.setIn(new ByteArrayInputStream("abc\n3\n".getBytes()));
+            consoleView = new ConsoleView(pedidoController, clienteController, enderecoController, bonecoController);
+
+            assertEquals(Integer.valueOf(3), consoleView.lerEntradaValidaNum("Quantidade"));
+        } finally {
+            System.setIn(inOriginal);
+        }
+    }
+
+    @Test
+    void deveSairDoMenuComOpcaoZero() {
+        InputStream inOriginal = System.in;
+        try {
+            System.setIn(new ByteArrayInputStream("0\n".getBytes()));
+            consoleView = new ConsoleView(pedidoController, clienteController, enderecoController, bonecoController);
+
+            consoleView.exibirMenu();
+        } finally {
+            System.setIn(inOriginal);
+        }
+    }
+
 
 
 
