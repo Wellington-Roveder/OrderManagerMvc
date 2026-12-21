@@ -183,6 +183,16 @@ public class PedidoServiceImpl implements PedidoService {
     }
 
     @Override
+    public List<Pedido> obterPedidosPorStatus(StatusPedido status) {
+        if (status == null) {
+            throw new IllegalArgumentException("O status do pedido é obrigatório.");
+        }
+        return pedidoRepository.listarTodos().stream()
+                .filter(pedido -> pedido.getStatus() == status)
+                .toList();
+    }
+
+    @Override
     public Optional<Pedido> buscarPorId(String pedidoId) {
         return pedidoRepository.listarTodos().stream()
                 .filter(pedido -> pedido.getUuId().equals(pedidoId))

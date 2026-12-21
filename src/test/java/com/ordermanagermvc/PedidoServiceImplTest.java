@@ -348,4 +348,24 @@ public class PedidoServiceImplTest {
             assertTrue(csv.contains("pedido-123;52998224725;20;PENDENTE"));
       }
 
+      @Test
+      void deveFiltrarPedidosPorStatus() {
+            Cliente cliente = new Cliente("52998224725", "Cliente", "11999999999", "cliente@email.com");
+            Pedido pendente = new Pedido("pedido-pendente", cliente);
+            Pedido enviado = new Pedido("pedido-enviado", cliente);
+            enviado.setStatus(StatusPedido.ENVIADO);
+            when(pedidoRepository.listarTodos()).thenReturn(List.of(pendente, enviado));
+
+            assertEquals(List.of(enviado), pedidoService.obterPedidosPorStatus(StatusPedido.ENVIADO));
+            assertEquals(List.of(), pedidoService.obterPedidosPorStatus(StatusPedido.CANCELADO));
+      }
+
+      @Test
+      void deveRejeitarFiltroComStatusNulo() {
+            IllegalArgumentException erro = assertThrows(IllegalArgumentException.class,
+                    () -> pedidoService.obterPedidosPorStatus(null));
+
+            assertEquals("O status do pedido é obrigatório.", erro.getMessage());
+      }
+
 }

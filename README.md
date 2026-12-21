@@ -15,6 +15,7 @@ O sistema mantém os dados em memória e tem finalidade educacional. A implement
 - Baixa automática do estoque ao realizar uma venda.
 - Cancelamento de pedidos antes do envio, com reposição automática do estoque.
 - Consulta de todos os pedidos e dos pedidos de um cliente.
+- Consulta de pedidos filtrados por status.
 - Pesquisa de pedido pelo ID.
 - Registro e consulta de pagamentos por pedido, com aprovação ou recusa e histórico de tentativas.
 - Avanço do pedido para processamento somente após pagamento aprovado.

@@ -9,6 +9,7 @@ import com.ordermanagermvc.model.entity.Pagamento;
 import com.ordermanagermvc.model.entity.Pedido;
 import com.ordermanagermvc.model.entity.enums.FormaPagamento;
 import com.ordermanagermvc.model.entity.enums.StatusPagamento;
+import com.ordermanagermvc.model.entity.enums.StatusPedido;
 
 public class PedidoController {
     private final PedidoService service;
@@ -31,6 +32,10 @@ public class PedidoController {
 
     public List<Pedido> listar() {
         return service.obterTodosOsPedidos();
+    }
+
+    public List<Pedido> listarPorStatus(StatusPedido status) {
+        return service.obterPedidosPorStatus(status);
     }
 
     public Optional<Pedido> buscarPorId(String pedidoId) {

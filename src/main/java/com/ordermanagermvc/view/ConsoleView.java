@@ -16,6 +16,7 @@ import com.ordermanagermvc.model.entity.Pedido;
 import com.ordermanagermvc.model.entity.Cliente;
 import com.ordermanagermvc.model.entity.enums.FormaPagamento;
 import com.ordermanagermvc.model.entity.enums.StatusPagamento;
+import com.ordermanagermvc.model.entity.enums.StatusPedido;
 import com.ordermanagermvc.controller.EnderecoController;
 import com.ordermanagermvc.model.entity.Endereco;
 import com.ordermanagermvc.util.Logger;
@@ -67,6 +68,7 @@ public class ConsoleView {
             System.out.println("17: Registrar Pagamento");
             System.out.println("18: Atualizar Status do Pagamento");
             System.out.println("19: Consultar Pagamentos do Pedido");
+            System.out.println("20: Listar Pedidos por Status");
             System.out.println("0. Sair");
             System.out.print("Escolha uma opção: ");
 
@@ -92,6 +94,7 @@ public class ConsoleView {
                     case 17 -> menuRegistrarPagamento();
                     case 18 -> menuAtualizarStatusPagamento();
                     case 19 -> menuConsultarPagamentos();
+                    case 20 -> menuListarPedidosPorStatus();
                     case 0 -> System.out.println("Saindo do sistema... Até logo!");
                     default -> System.out.println("Opção inválida! Tente novamente.");
                 }
@@ -156,6 +159,27 @@ public class ConsoleView {
         List<Pedido> pedidos = pedidoController.listar();
         if (pedidos.isEmpty()) {
             System.out.println("Nenhum pedido cadastrado até o momento.");
+        } else {
+            pedidos.forEach(System.out::println);
+        }
+    }
+
+    private void menuListarPedidosPorStatus() {
+        System.out.println("\n--- CONSULTAR PEDIDOS POR STATUS ---");
+        StatusPedido[] statusDisponiveis = StatusPedido.values();
+        for (int i = 0; i < statusDisponiveis.length; i++) {
+            System.out.println((i + 1) + ": " + statusDisponiveis[i]);
+        }
+
+        int opcao = lerEntradaValidaNum("Status do pedido");
+        if (opcao < 1 || opcao > statusDisponiveis.length) {
+            System.out.println("Status inválido.");
+            return;
+        }
+
+        List<Pedido> pedidos = pedidoController.listarPorStatus(statusDisponiveis[opcao - 1]);
+        if (pedidos.isEmpty()) {
+            System.out.println("Nenhum pedido encontrado com este status.");
         } else {
             pedidos.forEach(System.out::println);
         }

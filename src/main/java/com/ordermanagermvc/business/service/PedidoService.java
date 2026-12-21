@@ -8,6 +8,7 @@ import com.ordermanagermvc.model.entity.Pagamento;
 import com.ordermanagermvc.model.entity.Pedido;
 import com.ordermanagermvc.model.entity.enums.FormaPagamento;
 import com.ordermanagermvc.model.entity.enums.StatusPagamento;
+import com.ordermanagermvc.model.entity.enums.StatusPedido;
 
 public interface PedidoService {
     Pedido realizarVendaBoneco(String cpfCliente, String bonecoId, int quantidade);
@@ -16,6 +17,7 @@ public interface PedidoService {
     Pagamento registrarPagamento(String pedidoId, FormaPagamento formaPagamento);
     Pagamento atualizarStatusPagamento(String pedidoId, StatusPagamento status);
     List<Pedido> obterTodosOsPedidos();
+    List<Pedido> obterPedidosPorStatus(StatusPedido status);
     Optional<Pedido> buscarPorId(String pedidoId);
     void exportarPedidoCsv(String caminhoArquivo) throws IOException;
     void iniciarProcessamentoAssincrono();

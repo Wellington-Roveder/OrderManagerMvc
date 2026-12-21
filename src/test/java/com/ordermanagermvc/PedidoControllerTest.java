@@ -7,6 +7,7 @@ import com.ordermanagermvc.model.entity.Pagamento;
 import com.ordermanagermvc.model.entity.Pedido;
 import com.ordermanagermvc.model.entity.enums.FormaPagamento;
 import com.ordermanagermvc.model.entity.enums.StatusPagamento;
+import com.ordermanagermvc.model.entity.enums.StatusPedido;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -63,6 +64,15 @@ class PedidoControllerTest {
         assertEquals(Optional.of(pedido), controller.buscarPorId("p1"));
         assertEquals(List.of(pedido), controller.listar());
         verify(service).cancelarPedido("p1");
+    }
+
+    @Test
+    void deveListarPedidosPorStatus() {
+        Pedido pedido = new Pedido("p1", new Cliente("52998224725", "João", "11987654321", "joao@email.com"));
+        when(service.obterPedidosPorStatus(StatusPedido.PENDENTE)).thenReturn(List.of(pedido));
+
+        assertEquals(List.of(pedido), controller.listarPorStatus(StatusPedido.PENDENTE));
+        verify(service).obterPedidosPorStatus(StatusPedido.PENDENTE);
     }
 
     @Test
