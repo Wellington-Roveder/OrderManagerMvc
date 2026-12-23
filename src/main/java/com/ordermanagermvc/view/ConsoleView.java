@@ -70,6 +70,7 @@ public class ConsoleView {
             System.out.println("19: Consultar Pagamentos do Pedido");
             System.out.println("20: Listar Pedidos por Status");
             System.out.println("21: Consultar Bonecos com Estoque Baixo");
+            System.out.println("22: Consultar Estoque de Boneco por ID");
             System.out.println("0. Sair");
             System.out.print("Escolha uma opção: ");
 
@@ -97,6 +98,7 @@ public class ConsoleView {
                     case 19 -> menuConsultarPagamentos();
                     case 20 -> menuListarPedidosPorStatus();
                     case 21 -> menuConsultarEstoqueBaixo();
+                    case 22 -> menuConsultarEstoqueBoneco();
                     case 0 -> System.out.println("Saindo do sistema... Até logo!");
                     default -> System.out.println("Opção inválida! Tente novamente.");
                 }
@@ -203,6 +205,15 @@ public class ConsoleView {
         } else {
             bonecosComEstoqueBaixo.forEach(System.out::println);
         }
+    }
+
+    private void menuConsultarEstoqueBoneco() {
+        System.out.println("\n--- CONSULTAR ESTOQUE DO BONECO ---");
+        String bonecoId = lerEntradaValidaString("ID do Boneco");
+        bonecoController.quantidadeEstoque(bonecoId)
+                .ifPresentOrElse(
+                        quantidade -> System.out.println("Estoque disponível: " + quantidade),
+                        () -> System.out.println("Nenhum boneco encontrado com o ID " + bonecoId + "."));
     }
 
     private void menuListarPedidosPorCliente() {

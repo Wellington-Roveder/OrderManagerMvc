@@ -12,6 +12,7 @@ O sistema mantém os dados em memória e tem finalidade educacional. A implement
 - Cadastro de bonecos com categoria, preço e estoque.
 - Entrada de estoque e consulta do catálogo.
 - Consulta de bonecos com estoque baixo por limite informado.
+- Consulta do estoque de um boneco pelo ID.
 - Criação de pedidos com validação de cliente, produto, quantidade e disponibilidade.
 - Baixa automática do estoque ao realizar uma venda.
 - Cancelamento de pedidos antes do envio, com reposição automática do estoque.
