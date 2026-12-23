@@ -5,22 +5,30 @@ import com.ordermanagermvc.controller.BonecoController;
 import com.ordermanagermvc.controller.ClienteController;
 import com.ordermanagermvc.controller.EnderecoController;
 import com.ordermanagermvc.controller.PedidoController;
+import com.ordermanagermvc.model.entity.Boneco;
 import com.ordermanagermvc.view.ConsoleView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.io.PrintStream;
+import java.math.BigDecimal;
+import java.util.List;
 import java.util.NoSuchElementException;
-import java.util.Scanner;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 public class ConsoleViewTest {
 
     @Mock
@@ -108,6 +116,29 @@ public class ConsoleViewTest {
         }
     }
 
+    @Test
+    void deveListarSomenteBonecosNoLimiteDeEstoqueInformado() {
+        InputStream inOriginal = System.in;
+        PrintStream outOriginal = System.out;
+        ByteArrayOutputStream saida = new ByteArrayOutputStream();
+
+        try {
+            System.setIn(new ByteArrayInputStream("21\n5\n0\n".getBytes()));
+            System.setOut(new PrintStream(saida));
+            when(bonecoController.listarTodos()).thenReturn(List.of(
+                    new Boneco("b1", "Estoque baixo", BigDecimal.TEN, "Ação", 5),
+                    new Boneco("b2", "Estoque suficiente", BigDecimal.TEN, "Ação", 6)));
+            consoleView = new ConsoleView(pedidoController, clienteController, enderecoController, bonecoController);
+
+            consoleView.exibirMenu();
+
+            assertTrue(saida.toString().contains("Estoque baixo"));
+            assertFalse(saida.toString().contains("Estoque suficiente"));
+        } finally {
+            System.setIn(inOriginal);
+            System.setOut(outOriginal);
+        }
+    }
 
 
 

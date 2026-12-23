@@ -69,6 +69,7 @@ public class ConsoleView {
             System.out.println("18: Atualizar Status do Pagamento");
             System.out.println("19: Consultar Pagamentos do Pedido");
             System.out.println("20: Listar Pedidos por Status");
+            System.out.println("21: Consultar Bonecos com Estoque Baixo");
             System.out.println("0. Sair");
             System.out.print("Escolha uma opção: ");
 
@@ -95,6 +96,7 @@ public class ConsoleView {
                     case 18 -> menuAtualizarStatusPagamento();
                     case 19 -> menuConsultarPagamentos();
                     case 20 -> menuListarPedidosPorStatus();
+                    case 21 -> menuConsultarEstoqueBaixo();
                     case 0 -> System.out.println("Saindo do sistema... Até logo!");
                     default -> System.out.println("Opção inválida! Tente novamente.");
                 }
@@ -182,6 +184,24 @@ public class ConsoleView {
             System.out.println("Nenhum pedido encontrado com este status.");
         } else {
             pedidos.forEach(System.out::println);
+        }
+    }
+
+    private void menuConsultarEstoqueBaixo() {
+        System.out.println("\n--- BONECOS COM ESTOQUE BAIXO ---");
+        int limite = lerEntradaValidaNum("Limite de estoque");
+        if (limite < 0) {
+            System.out.println("O limite de estoque não pode ser negativo.");
+            return;
+        }
+
+        List<Boneco> bonecosComEstoqueBaixo = bonecoController.listarTodos().stream()
+                .filter(boneco -> boneco.getQuantidadeEstoque() <= limite)
+                .toList();
+        if (bonecosComEstoqueBaixo.isEmpty()) {
+            System.out.println("Nenhum boneco encontrado abaixo ou no limite informado.");
+        } else {
+            bonecosComEstoqueBaixo.forEach(System.out::println);
         }
     }
 
