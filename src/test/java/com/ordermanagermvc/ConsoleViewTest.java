@@ -21,6 +21,7 @@ import java.io.PrintStream;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -140,6 +141,26 @@ public class ConsoleViewTest {
         }
     }
 
+    @Test
+    void deveConsultarEstoqueDoBonecoPorId() {
+        InputStream inOriginal = System.in;
+        PrintStream outOriginal = System.out;
+        ByteArrayOutputStream saida = new ByteArrayOutputStream();
+
+        try {
+            System.setIn(new ByteArrayInputStream("22\nb1\n0\n".getBytes()));
+            System.setOut(new PrintStream(saida));
+            when(bonecoController.quantidadeEstoque("b1")).thenReturn(Optional.of(7));
+            consoleView = new ConsoleView(pedidoController, clienteController, enderecoController, bonecoController);
+
+            consoleView.exibirMenu();
+
+            assertTrue(saida.toString().contains("Estoque disponível: 7"));
+        } finally {
+            System.setIn(inOriginal);
+            System.setOut(outOriginal);
+        }
+    }
 
 
 
